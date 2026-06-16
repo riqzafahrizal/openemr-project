@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem EMR Sederhana</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .card { border: 1px solid #ccc; padding: 15px; margin-bottom: 10px; border-radius: 5px; background-color: #fafafa; }
+        .form-group { margin-bottom: 12px; }
+        input, button { width: 100%; padding: 10px; box-sizing: border-box; margin-top: 5px; }
+        button { background-color: #28a745; color: white; border: none; font-weight: bold; cursor: pointer; border-radius: 4px; }
+        button:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sistem Pendaftaran Pasien</h1>
+        <hr>
+        
+        <h3>Pendaftaran Pasien Baru</h3>
+        <div class="form-group">
+            <label>Nomor Rekam Medis:</label>
+            <input type="text" id="nomorRekamMedis" placeholder="Contoh: RM-00123">
+        </div>
+        <div class="form-group">
+            <label>Nama Lengkap:</label>
+            <input type="text" id="namaLengkap" placeholder="Masukkan nama pasien">
+        </div>
+        <div class="form-group">
+            <label>Tanggal Lahir:</label>
+            <input type="date" id="tanggalLahir">
+        </div>
+        <button onclick="simpanPasien()">Daftar Pasien</button>
+
+        <h3>Daftar Pasien Terdaftar:</h3>
+        <div id="daftar-pasien"></div>
+    </div>
+
+    <script>
+        function muatData() {
+            fetch('/api/pasien')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('daftar-pasien');
+                    container.innerHTML = '';
+                    if (data.length === 0) {
+                        container.innerHTML = '<p>Belum ada data pasien.</p>';
+                        return;
+                    }
+                    data.forEach(pasien => {
+                        const div = document.createElement('div');
+                        div.className = 'card';
+                        div.innerHTML = `<strong>No. RM:</strong> ${pasien.nomorRekamMedis} <br> 
+                                         <strong>Nama:</strong> ${pasien.namaLengkap} <br>
+                                         <strong>Tgl Lahir:</strong> ${pasien.tanggalLahir}`;
+                        container.appendChild(div);
+                    });
+                })
+                .catch(error => {
+                    console.error('Terjadi kesalahan:', error);
+                    document.getElementById('daftar-pasien').innerHTML = '<p>Gagal memuat data.</p>';
+                });
+        }
+
+        function simpanPasien() {
+            const data = {
+                nomorRekamMedis: document.getElementById('nomorRekamMedis').value,
+                namaLengkap: document.getElementById('namaLengkap').value,
+                tanggalLahir: document.getElementById('tanggalLahir').value
+            };
+
+            if(!data.nomorRekamMedis || !data.namaLengkap || !data.tanggalLahir) {
+                alert('Mohon isi semua form!');
+                return;
+            }
+
+            fetch('/api/pasien', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(() => {
+                alert('Pasien Berhasil Didaftarkan!');
+                // Reset Form
+                document.getElementById('nomorRekamMedis').value = '';
+                document.getElementById('namaLengkap').value = '';
+                document.getElementById('tanggalLahir').value = '';
+                // Refresh list data
+                muatData();
+            });
+        }
+
+        // Jalankan otomatis saat halaman dibuka
+        muatData();
+    </script>
+</body>
+</html>
