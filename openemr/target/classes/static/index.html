@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenEMR - Sistem Manajemen Rumah Sakit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #4e34b9 0%, #301b91 100%);
+            --accent-purple: #9d4edd;
+        }
+
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        #page-login {
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .brand-side {
+            flex: 1;
+            background: var(--bg-gradient);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 40px;
+        }
+
+        .brand-logo {
+            font-size: 80px;
+            background: linear-gradient(to bottom, #ffffff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        .brand-name { font-size: 2.5rem; font-weight: 700; letter-spacing: 1px; }
+
+        .form-side {
+            width: 450px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 50px;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+        }
+
+        .input-group-custom { position: relative; margin-bottom: 20px; }
+        .input-group-custom i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0a0a0;
+            z-index: 10;
+        }
+
+        .input-group-custom .form-control,
+        .input-group-custom .form-select {
+            padding: 14px 20px 14px 50px;
+            border-radius: 30px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-login {
+            background: var(--bg-gradient);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 30px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .card-custom {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        
+        .dashboard-card {
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .bg-card-total { background-color: #212529; }
+        .bg-card-janji { background-color: #0d6efd; }
+        .bg-card-bpjs { background-color: #198754; }
+        .bg-card-batal { background-color: #ffc107; color: #000; }
+    </style>
+</head>
+<body>
+
+    <div id="page-login">
+        <div class="brand-side">
+            <div class="brand-logo-wrapper">
+                <div class="brand-logo"><i class="fa-solid fa-layer-group"></i></div>
+                <h1 class="brand-name">OpenEMR</h1>
+                <p class="text-white-50">Sistem Informasi Manajemen Rumah Sakit</p>
+            </div>
+        </div>
+
+        <div class="form-side">
+            <div class="form-header mb-4">
+                <h2>Hello!</h2>
+                <p class="text-muted small">Silakan masuk untuk mengakses layanan kesehatan.</p>
+            </div>
+            <form onsubmit="event.preventDefault(); prosesLogin();">
+                <div class="input-group-custom">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="username" class="form-control" value="admin" required>
+                </div>
+                <div class="input-group-custom">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" class="form-control" value="admin123" required>
+                </div>
+                <div class="input-group-custom">
+                    <i class="fa-solid fa-sliders"></i>
+                    <select id="loginAkses" class="form-select" required>
+                        <option value="admin" selected>Administrasi Umum (Admin)</option>
+                        <option value="pasien">Portal Mandiri (Pasien)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-login">Masuk ke Sistem</button>
+            </form>
+        </div>
+    </div>
+
+
+    <div id="page-pasien" class="d-none py-5 bg-light min-vh-100">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card card-custom p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="fw-bold text-dark m-0">Sistem Pendaftaran Pasien</h2>
+                            <button class="btn btn-sm btn-outline-danger" onclick="logout()"><i class="fa-solid fa-power-off me-1"></i> Keluar</button>
+                        </div>
+                        <hr>
+                        <h4 class="text-primary mb-3"><i class="fa-solid fa-user-plus me-2"></i>Pendaftaran Pasien & Jadwal Periksa</h4>
+                        
+                        <form onsubmit="event.preventDefault(); simpanPasien();">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nomor Rekam Medis:</label>
+                                <input type="text" id="nomorRekamMedis" class="form-control" placeholder="Contoh: RM-00123" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nama Lengkap:</label>
+                                <input type="text" id="namamalengkap" class="form-control" placeholder="Masukkan nama pasien" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Tanggal Lahir:</label>
+                                <input type="date" id="tanggalLahir" class="form-control" required>
+                            </div>
+
+                            <div class="card p-3 bg-light border-0 mb-3">
+                                <h6 class="fw-bold text-secondary mb-2"><i class="fa-solid fa-id-card me-2"></i>Verifikasi Sistem Asuransi</h6>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Nomor Kartu Asuransi (Ketik untuk Cek Otomatis):</label>
+                                    <input type="text" id="nomorAsuransi" class="form-control" placeholder="Ketik nomor asuransi anda... (Contoh: 123... atau 456...)" oninput="cekAsuransiOtomatis()">
+                                    <div class="form-text text-muted small">Ketik '123' untuk simulasi BPJS, atau '456' untuk Prudential.</div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Nama Provider Asuransi:</label>
+                                        <input type="text" id="namaAsuransi" class="form-control bg-white" placeholder="Terisi otomatis" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Kelas / Hak Kamar:</label>
+                                        <input type="text" id="kelasAsuransi" class="form-control bg-white" placeholder="Terisi otomatis" readonly>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">Poli / Tujuan:</label>
+                                    <select id="poliTujuan" class="form-select" required>
+                                        <option value="" disabled selected>-- Pilih Poli --</option>
+                                        <option value="Poli Umum">Poli Umum</option>
+                                        <option value="Poli Gigi">Poli Gigi</option>
+                                        <option value="Poli Anak">Poli Anak</option>
+                                        <option value="Poli Penyakit Dalam">Poli Penyakit Dalam</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">Dokter Spesialis:</label>
+                                    <select id="dokterTersedia" class="form-select" required>
+                                        <option value="" disabled selected>-- Pilih Dokter --</option>
+                                        <option value="dr. Budi Santoso, Sp.PD">dr. Budi Santoso, Sp.PD</option>
+                                        <option value="drg. Citra Lestari">drg. Citra Lestari</option>
+                                        <option value="dr. Ahmad Fauzi, Sp.A">dr. Ahmad Fauzi, Sp.A</option>
+                                        <option value="dr. Eka Putri (Umum)">dr. Eka Putri (Umum)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Jam Periksa / Sesi:</label>
+                                <select id="jamPeriksa" class="form-select" required>
+                                    <option value="" disabled selected>-- Pilih Waktu --</option>
+                                    <option value="Pagi (08:00 - 11:00)">Pagi (08:00 - 11:00)</option>
+                                    <option value="Siang (13:00 - 15:00)">Siang (13:00 - 15:00)</option>
+                                    <option value="Sore (16:00 - 19:00)">Sore (16:00 - 19:00)</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100 fw-bold py-2">Daftar Pasien & Booking Jadwal</button>
+                        </form>
+                    </div>
+
+                    <div class="card card-custom p-4">
+                        <h4 class="text-dark mb-3">Riwayat Booking Anda (Sisi Pasien):</h4>
+                        <div class="table-responsive">
+                            <table class="table table-striped align-middle text-center">
+                                <thead>
+                                    <tr>
+                                        <th>No. RM</th>
+                                        <th>Nama Pasien</th>
+                                        <th>Poli</th>
+                                        <th>Dokter</th>
+                                        <th>Metode Bayar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelPasien"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="page-admin" class="d-none py-4 bg-light min-vh-100">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold m-0">Dashboard Admin</h2>
+                    <p class="text-muted small m-0">Selamat datang, <strong>Admin Registrasi</strong> — RS Kasih Ibu</p>
+                </div>
+                <button class="btn btn-danger btn-sm px-3" onclick="logout()">Keluar</button>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="dashboard-card bg-card-total">
+                        <div class="small text-uppercase opacity-70">Total Pasien Terdaftar</div>
+                        <h1 class="fw-bold my-1" id="admin-total-pasien">0</h1>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card bg-card-janji">
+                        <div class="small text-uppercase opacity-70">Janji Temu Hari Ini</div>
+                        <h1 class="fw-bold my-1">38</h1>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card bg-card-bpjs">
+                        <div class="small text-uppercase opacity-70">Verifikasi BPJS Sukses</div>
+                        <h1 class="fw-bold my-1">29</h1>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card bg-card-batal">
+                        <div class="small text-uppercase opacity-50">Janji Dibatalkan</div>
+                        <h1 class="fw-bold my-1">4</h1>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-12">
+                    <div class="card card-custom p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold m-0 text-dark"><i class="fa-solid fa-users text-primary me-2"></i>Data Pendaftaran & Detail Penjamin Asuransi</h5>
+                            <button class="btn btn-primary btn-sm rounded-pill px-3" onclick="muatDataAdmin()">Refresh Data</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table text-center align-middle table-striped table-bordered">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>NO. RM</th>
+                                        <th>NAMA PASIEN</th>
+                                        <th>TANGGAL LAHIR</th>
+                                        <th>POLI TUJUAN</th>
+                                        <th>PENJAMIN ASURANSI</th>
+                                        <th>NO. KARTU</th>
+                                        <th>KELAS</th>
+                                        <th>JAM PERIKSA</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelPasienAdmin"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/pasien';
+
+        // LOGIKA DETEKSI ASURANSI OTOMATIS
+        function cekAsuransiOtomatis() {
+            const noAsuransi = document.getElementById('nomorAsuransi').value;
+            const fieldNama = document.getElementById('namaAsuransi');
+            const fieldKelas = document.getElementById('kelasAsuransi');
+
+            if (noAsuransi.trim() === "") {
+                fieldNama.value = "";
+                fieldKelas.value = "";
+                return;
+            }
+
+            // Simulasi pengecekan kode depan nomor asuransi
+            if (noAsuransi.startsWith("123")) {
+                fieldNama.value = "BPJS Kesehatan KCU";
+                fieldKelas.value = "Kelas 1 (Satu)";
+            } else if (noAsuransi.startsWith("456")) {
+                fieldNama.value = "Asuransi Prudential Corporate";
+                fieldKelas.value = "VIP / Platinum";
+            } else if (noAsuransi.startsWith("789")) {
+                fieldNama.value = "Asuransi Mandiri Inhealth";
+                fieldKelas.value = "Kelas 2 (Dua)";
+            } else {
+                fieldNama.value = "Asuransi Umum / Swasta Lainnya";
+                fieldKelas.value = "Kelas Reguler";
+            }
+        }
+
+        function prosesLogin() {
+            const akses = document.getElementById('loginAkses').value;
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            if(u === 'admin' && p === 'admin123') {
+                document.getElementById('page-login').classList.add('d-none');
+                if (akses === 'admin') {
+                    document.getElementById('page-admin').classList.remove('d-none');
+                    muatDataAdmin();
+                } else {
+                    document.getElementById('page-pasien').classList.remove('d-none');
+                    muatDataPasien();
+                }
+            } else {
+                alert('Username atau password salah!');
+            }
+        }
+
+        function logout() {
+            document.getElementById('page-admin').classList.add('d-none');
+            document.getElementById('page-pasien').classList.add('d-none');
+            document.getElementById('page-login').classList.remove('d-none');
+        }
+
+        function muatDataPasien() {
+            fetch(API_URL)
+                .then(response => response.json())
+                .then(data => {
+                    const tabel = document.getElementById('tabelPasien');
+                    tabel.innerHTML = '';
+                    if(data.length === 0) {
+                        tabel.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Belum ada data riwayat booking.</td></tr>';
+                        return;
+                    }
+                    data.forEach(p => {
+                        tabel.innerHTML += `
+                            <tr>
+                                <td class="fw-bold">${p.nomorRekamMedis}</td>
+                                <td class="text-start">${p.namaLengkap}</td>
+                                <td><span class="badge bg-primary">${p.poliTujuan}</span></td>
+                                <td class="text-start small">${p.dokterTersedia}</td>
+                                <td><span class="badge bg-success">${p.namaAsuransi || 'Umum / Mandiri'}</span></td>
+                            </tr>
+                        `;
+                    });
+                });
+        }
+
+        function muatDataAdmin() {
+            fetch(API_URL)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('admin-total-pasien').innerText = data.length;
+                    const tabelAdmin = document.getElementById('tabelPasienAdmin');
+                    tabelAdmin.innerHTML = '';
+                    
+                    if(data.length === 0) {
+                        tabelAdmin.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Belum ada data pendaftaran.</td></tr>';
+                        return;
+                    }
+
+                    data.forEach(p => {
+                        tabelAdmin.innerHTML += `
+                            <tr>
+                                <td class="fw-bold text-primary">${p.nomorRekamMedis}</td>
+                                <td class="text-start fw-semibold">${p.namaLengkap}</td>
+                                <td>${p.tanggalLahir}</td>
+                                <td><span class="badge bg-secondary">${p.poliTujuan}</span></td>
+                                <td class="fw-bold text-success">${p.namaAsuransi || 'Umum / Tanpa Asuransi'}</td>
+                                <td class="font-monospace small">${p.nomorAsuransi || '-'}</td>
+                                <td class="small fw-semibold">${p.kelasAsuransi || '-'}</td>
+                                <td class="small text-muted font-monospace">${p.jamPeriksa}</td>
+                            </tr>
+                        `;
+                    });
+                });
+        }
+
+        function simpanPasien() {
+            const data = {
+                nomorRekamMedis: document.getElementById('nomorRekamMedis').value,
+                namaLengkap: document.getElementById('namamalengkap').value,
+                tanggalLahir: document.getElementById('tanggalLahir').value,
+                poliTujuan: document.getElementById('poliTujuan').value,
+                dokterTersedia: document.getElementById('dokterTersedia').value,
+                jamPeriksa: document.getElementById('jamPeriksa').value,
+                nomorAsuransi: document.getElementById('nomorAsuransi').value,
+                namaAsuransi: document.getElementById('namaAsuransi').value,
+                kelasAsuransi: document.getElementById('kelasAsuransi').value
+            };
+
+            fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                if(response.ok) {
+                    alert('Booking Sukses! Data asuransi dan jadwal pemeriksaan terverifikasi.');
+                    document.getElementById('nomorRekamMedis').value = '';
+                    document.getElementById('namamalengkap').value = '';
+                    document.getElementById('tanggalLahir').value = '';
+                    document.getElementById('nomorAsuransi').value = '';
+                    document.getElementById('namaAsuransi').value = '';
+                    document.getElementById('kelasAsuransi').value = '';
+                    muatDataPasien();
+                } else {
+                    alert('Gagal menyimpan pendaftaran jadwal. Pastikan Nomor RM unik!');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

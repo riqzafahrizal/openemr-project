@@ -1,0 +1,7 @@
+com/example/openemr/repository/KunjunganRepository.class
+com/example/openemr/entity/TenagaMedis.class
+com/example/openemr/repository/PasienRepository.class
+com/example/openemr/controller/PasienController.class
+com/example/openemr/OpenemrApplication.class
+com/example/openemr/entity/Kunjungan.class
+com/example/openemr/entity/Pasien.class

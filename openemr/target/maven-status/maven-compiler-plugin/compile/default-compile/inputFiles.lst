@@ -1,0 +1,7 @@
+/workspaces/openemr-project/openemr/src/main/java/com/example/openemr/KunjunganRepository.java
+/workspaces/openemr-project/openemr/src/main/java/com/example/openemr/OpenemrApplication.java
+/workspaces/openemr-project/openemr/src/main/java/com/example/openemr/PasienRepository.java
+/workspaces/openemr-project/openemr/src/main/java/com/example/openemr/controller/PasienController.java
+/workspaces/openemr-project/openemr/src/main/java/com/example/openemr/entity/controller/Kunjungan.java
+/workspaces/openemr-project/openemr/src/main/java/com/example/openemr/entity/controller/Pasien.java
+/workspaces/openemr-project/openemr/src/main/java/com/example/openemr/entity/controller/TenagaMedis.java
